@@ -231,7 +231,7 @@ function stack(t) {
 function stats(t) {
   const s = data.stats;
   const metrics = [['commits', s.commits], ['pull requests', s.prs], ['issues', s.issues], ['stars', s.stars], ['repos', s.repos]];
-  let out = label(t, 'stats', `git shortlog -s --since=${new Date().getUTCFullYear()}-01-01`);
+  let out = label(t, 'stats', 'git shortlog -s --since="1 year ago"');
   let css = '';
   const LH = 52, top = 78, colW = 828 / metrics.length;
   const keys = new Set();
@@ -329,8 +329,9 @@ function city(t) {
     [`${cur}d`, 'current streak'],
     [`${days[bestDay].count}`, `best day (${fmt(bestDay)})`],
   ];
+  const factX = [36, 200, 480, 660];
   facts.forEach(([big, small], i) => {
-    const x = 36 + i * 214, y = H - 64;
+    const x = factX[i], y = H - 64;
     out += `<g class="a up" style="${d(1.2 + i * 0.2)}"><text x="${x}" y="${y}" class="disp" font-size="30" font-weight="700" fill="${i === 1 ? t.accent : t.text}">${esc(big)}</text>`;
     out += `<text x="${x}" y="${y + 22}" font-size="11.5" fill="${t.muted}">${esc(small)}</text></g>`;
   });
