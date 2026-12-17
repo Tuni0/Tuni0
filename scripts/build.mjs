@@ -7,7 +7,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, root)));
 const cfg = read('profile.config.json');
 const portrait = read('assets/portrait.json');
 const icons = read('assets/icons.json');
-const widths = read('assets/fonts/display-700-widths.json');
+const widths = {}; // monospace: every letter is 0.6em wide
 if (!existsSync(new URL('data/github.json', root))) {
   console.error('data/github.json is missing: run scripts/fetch.mjs first (needs GITHUB_TOKEN).');
   process.exit(1);
@@ -18,32 +18,32 @@ mkdirSync(new URL('cards/', root), { recursive: true });
 // ---------- fonts: embedded, so the cards look the same on every computer ----------
 const font64 = (f) => readFileSync(new URL(`assets/fonts/${f}.woff2`, root)).toString('base64');
 const FACES = {
-  display: [[700, 'display-700'], [500, 'display-500']],
+  display: [],
   mono: [[400, 'mono-400'], [700, 'mono-700']],
 };
 const fontCss = (families) => families.flatMap((fam) => FACES[fam].map(([w, f]) =>
   `@font-face{font-family:'${fam === 'display' ? 'SG' : 'JBM'}';font-weight:${w};src:url(data:font/woff2;base64,${font64(f)}) format('woff2')}`)).join('');
-const DISPLAY = "'SG', 'Space Grotesk', 'Segoe UI', sans-serif";
+const DISPLAY = "'JBM', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const MONO = "'JBM', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 // ---------- look ----------
 const T = 12; // seconds in one build → hold → clear cycle
 const W = 900;
 const THEMES = {
-  // Neutrals are GitHub's own colours so the cards sit on the page instead of on top of it; brown is only the accent.
+  // Neutrals are GitHub's own colours so the cards sit on the page; green phosphor is the accent.
   dark: {
     name: 'dark', page: '#0d1117', text: '#e6edf3', muted: '#9198a1', border: '#3d444d', tileOp: '.04',
-    accent: '#f0a868', accent2: '#c97b42', glow: '#f0a868', shine: ['#fbe3c4', '#f0a868', '#b8693a'], onAccent: '#1b1209',
-    levels: ['#151b23', '#3d2617', '#653e22', '#965d34', '#c98549', '#f0b070'],
-    face: ['#151b23', '#3a2315', '#603a20', '#8f5a31', '#c08249', '#efc28b'],
-    langs: ['#f0b070', '#c98549', '#8a5530', '#e6d2b8', '#5e3a20', '#7d6a5c'],
+    accent: '#39d353', accent2: '#26a641', glow: '#39d353', shine: ['#d2ffdc', '#39d353', '#1f8a3c'], onAccent: '#04140a',
+    levels: ['#151b23', '#0e4429', '#006d32', '#26a641', '#39d353', '#7ee787'],
+    face: ['#151b23', '#0b2e17', '#11522a', '#1f8a3c', '#39d353', '#a6f5b6'],
+    langs: ['#7ee787', '#39d353', '#26a641', '#c6f6d0', '#006d32', '#5a6b60'],
   },
   light: {
     name: 'light', page: '#ffffff', text: '#1f2328', muted: '#59636e', border: '#d1d9e0', tileOp: '.035',
-    accent: '#a35a22', accent2: '#7c4620', glow: '#e3a565', shine: ['#5a2f12', '#a35a22', '#d08a4a'], onAccent: '#ffffff',
-    levels: ['#eff2f5', '#e3c7a2', '#cc9d69', '#a86c3b', '#7c4620', '#4d2a11'],
-    face: ['#eff2f5', '#2e180a', '#5a3216', '#8a5329', '#b97f4c', '#dcb88c'],
-    langs: ['#7c4620', '#a86c3b', '#cc9d69', '#4d2a11', '#e3c7a2', '#b3a093'],
+    accent: '#1a7f37', accent2: '#116329', glow: '#4ac26b', shine: ['#0a3d1b', '#1a7f37', '#4ac26b'], onAccent: '#ffffff',
+    levels: ['#eff2f5', '#aceebb', '#4ac26b', '#2da44e', '#116329', '#0a3d1b'],
+    face: ['#eff2f5', '#0a3d1b', '#116329', '#2da44e', '#4ac26b', '#aceebb'],
+    langs: ['#116329', '#2da44e', '#4ac26b', '#0a3d1b', '#aceebb', '#8c959f'],
   },
 };
 
@@ -105,29 +105,29 @@ function hero(t) {
   // breathing glow behind the portrait
   out += `<circle class="pulse" cx="205" cy="232" r="190" fill="url(#halo)"/>`;
   // portrait: 1,600 squares fly in from all over the card and settle into a face
-  const P = 8.4, S = 7.2, px = 38, py = 64;
+  const N = portrait.length, P = r2(336 / N), S = r2(P * 0.84), px = 38, py = 64;
   portrait.forEach((row, y) => [...row].forEach((c, x) => {
     const v = +c;
-    if (!v) { out += `<rect x="${r2(px + x * P)}" y="${r2(py + y * P)}" width="${S}" height="${S}" rx="1.4" fill="${t.face[0]}" opacity=".45"/>`; return; }
+    if (!v) { out += `<rect x="${r2(px + x * P)}" y="${r2(py + y * P)}" width="${S}" height="${S}" rx="${r2(S / 5)}" fill="${t.face[0]}" opacity=".45"/>`; return; }
     const dx = Math.round((rand() - 0.5) * 760), dy = Math.round((rand() - 0.5) * 520), rot = Math.round((rand() - 0.5) * 360);
-    const delay = r2(0.05 + rand() * 0.55 + (y / 40) * 0.5);
-    out += `<rect class="fly" style="--x:${dx}px;--y:${dy}px;--r:${rot}deg;animation-delay:${delay}s" x="${r2(px + x * P)}" y="${r2(py + y * P)}" width="${S}" height="${S}" rx="1.4" fill="${t.face[v]}"/>`;
+    const delay = r2(0.05 + rand() * 0.55 + (y / N) * 0.5);
+    out += `<rect class="fly" style="--x:${dx}px;--y:${dy}px;--r:${rot}deg;animation-delay:${delay}s" x="${r2(px + x * P)}" y="${r2(py + y * P)}" width="${S}" height="${S}" rx="${r2(S / 5)}" fill="${t.face[v]}"/>`;
   }));
   // a scanline passes over the finished face
-  out += `<rect class="a scan" x="${px - 6}" y="${py}" width="${40 * P + 12}" height="3" rx="1.5" fill="${t.accent}" opacity="0"/>`;
+  out += `<rect class="a scan" x="${px - 6}" y="${py}" width="${N * P + 12}" height="3" rx="1.5" fill="${t.accent}" opacity="0"/>`;
 
   // top bar
-  out += `<text class="a in" x="388" y="64" font-size="13" fill="${t.muted}">~/${esc(cfg.login.toLowerCase())} <tspan fill="${t.accent}">●</tspan> README.md</text>`;
+  out += `<text class="a in" x="388" y="64" font-size="14" fill="${t.muted}"><tspan fill="${t.accent}">${esc(cfg.login.toLowerCase())}@github</tspan>:<tspan fill="${t.text}">~</tspan>$ whoami</text>`;
 
   // name: every letter scrambles through random glyphs, then locks in, with a light sweep across it
   const glyphs = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#$%&@';
   const one = cfg.nameLines.length === 1;
-  const sizes = one ? 112 : 86, lh = 88, nx = 386, y0 = one ? 196 : 160;
+  const sizes = one ? 104 : 80, lh = 88, nx = 382, y0 = one ? 196 : 160;
   cfg.nameLines.forEach((line, li) => {
     let x = nx;
     const y = y0 + li * lh;
     [...line.toUpperCase()].forEach((ch, ci) => {
-      const adv = (widths[ch] ?? 0.62) - 2 / sizes;
+      const adv = (widths[ch] ?? 0.6);
       const base = 0.5 + li * 0.35 + ci * 0.09;
       for (let k = 0; k < 4; k++) {
         const g = glyphs[Math.floor(rand() * glyphs.length)];
@@ -136,6 +136,7 @@ function hero(t) {
       out += `<text class="a in disp" style="${d(base + 0.34)}" x="${r2(x)}" y="${y}" font-size="${sizes}" font-weight="700" fill="url(#nameFill)" letter-spacing="-2">${esc(ch)}</text>`;
       x += adv * sizes;
     });
+    if (li === cfg.nameLines.length - 1) out += `<rect class="a blink" style="${d(1.4)}" x="${r2(x + 6)}" y="${y - sizes * 0.72}" width="${r2(sizes * 0.36)}" height="${r2(sizes * 0.74)}" fill="${t.accent}"/>`;
   });
 
   // role + typed tagline with a caret
@@ -164,18 +165,22 @@ function hero(t) {
 <stop offset="0" stop-color="${t.shine[1]}"/><stop offset=".45" stop-color="${t.shine[2]}"/>
 <stop offset=".5" stop-color="${t.shine[0]}"><animate attributeName="offset" values="-0.2;1.2;1.2" keyTimes="0;.25;1" dur="${T}s" begin="2.6s" repeatCount="indefinite"/></stop>
 <stop offset=".55" stop-color="${t.shine[2]}"/><stop offset="1" stop-color="${t.shine[1]}"/></linearGradient>
+<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="${t.name === 'dark' ? '#000' : '#0a3d1b'}" opacity="${t.name === 'dark' ? '.22' : '.05'}"/></pattern>
 <clipPath id="typeClip"><rect class="a type" x="${nx}" y="${tY + 14}" width="${r2(tagW + 4)}" height="24"/></clipPath>
 </defs>`;
   const css = `
   .fly { animation: fly ${T}s cubic-bezier(.16,.84,.24,1) infinite both; transform-box: fill-box; transform-origin: center; }
   @keyframes fly { 0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.3) } 9% { opacity: 1; transform: none } 86% { opacity: 1; transform: none } 95%, 100% { opacity: 0; transform: translate(0, 24px) } }
+  .blink { animation-name: blink; animation-timing-function: steps(1); }
+  @keyframes blink { 0%, 4% { opacity: 0 } 5%, 9%, 17%, 25%, 33%, 41%, 49%, 57%, 65%, 73%, 81% { opacity: 1 } 13%, 21%, 29%, 37%, 45%, 53%, 61%, 69%, 77%, 85%, 100% { opacity: 0 } }
   .scan { animation-name: scan; }
-  @keyframes scan { 0%, 15% { opacity: 0; transform: translateY(0) } 16% { opacity: .9 } 27% { opacity: .9; transform: translateY(${40 * P}px) } 28%, 100% { opacity: 0; transform: translateY(${40 * P}px) } }
+  @keyframes scan { 0%, 15% { opacity: 0; transform: translateY(0) } 16% { opacity: .9 } 27% { opacity: .9; transform: translateY(${N * P}px) } 28%, 100% { opacity: 0; transform: translateY(${N * P}px) } }
   .type { animation-name: type; animation-timing-function: steps(${tag.length}); transform-box: fill-box; transform-origin: left; }
   @keyframes type { 0%, 19% { transform: scaleX(0) } 33% { transform: scaleX(1) } 86% { transform: scaleX(1) } 94%, 100% { transform: scaleX(0) } }
   .caret { animation-name: caret; animation-timing-function: linear; }
   @keyframes caret { 0%, 19% { opacity: 0; transform: translateX(0) } 19.1% { opacity: 1 } 33% { transform: translateX(${r2(tagW + 4)}px) } 36%, 40%, 44%, 48%, 52%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84% { opacity: 1 } 38%, 42%, 46%, 50%, 54%, 58%, 62%, 66%, 70%, 74%, 78%, 82%, 86%, 100% { opacity: 0; transform: translateX(${r2(tagW + 4)}px) } }
   @media (prefers-reduced-motion: reduce) { .type { transform: none } .caret, .scan { display: none } }`;
+  out += `<rect x="${px - 4}" y="${py - 4}" width="${N * P + 8}" height="${N * P + 8}" fill="url(#crt)" pointer-events="none"/>`;
   return svg(t, H, out, `${cfg.nameLines.join(' ')} — ${cfg.role}: ${cfg.tagline}`, { fonts: ['display', 'mono'], css, defs });
 }
 

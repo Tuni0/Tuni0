@@ -17,14 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Snake in the profile's brown accent colours (light + dark), transparent background
+      # Snake in the profile's green terminal colours (light + dark), transparent background
       - name: Generate snake
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-light.svg?color_snake=#a35a22&color_dots=#eff2f5,#e3c7a2,#cc9d69,#a86c3b,#7c4620&color_dot_border=#1f23280d
-            dist/snake-dark.svg?color_snake=#f0a868&color_dots=#151b23,#3d2617,#653e22,#965d34,#c98549&color_dot_border=#ffffff0d
+            dist/snake-light.svg?color_snake=#1a7f37&color_dots=#eff2f5,#aceebb,#4ac26b,#2da44e,#116329&color_dot_border=#1f23280d
+            dist/snake-dark.svg?color_snake=#39d353&color_dots=#151b23,#0e4429,#006d32,#26a641,#39d353&color_dot_border=#ffffff0d
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
