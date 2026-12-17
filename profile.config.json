@@ -48,9 +48,7 @@
       "shadcn",
       "tanstack",
       "tailwind",
-      "motion",
-      "html",
-      "css"
+      "motion"
     ],
     "backend": [
       "nodejs",
@@ -73,9 +71,7 @@
       "numpy",
       "pytorch",
       "sklearn",
-      "matplotlib",
-      "seaborn",
-      "matlab"
+      "matplotlib"
     ],
     "devops & cloud": [
       "docker",
@@ -83,7 +79,6 @@
       "gcp",
       "nginx",
       "linux",
-      "vagrant",
       "traefik",
       "authentik"
     ],
@@ -91,10 +86,8 @@
       "c",
       "cpp",
       "csharp",
-      "dotnet",
       "kotlin",
-      "android",
-      "mui"
+      "android"
     ],
     "tools": [
       "git",
