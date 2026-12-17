@@ -14,7 +14,7 @@
   "about": [
     {
       "hash": "HEAD",
-      "msg": "learning backend & DevOps: Node.js, Docker, AWS",
+      "msg": "building full-stack apps, ETL tools & data analytics",
       "when": "now",
       "head": true
     },
@@ -39,24 +39,64 @@
       "when": "2023"
     }
   ],
-  "stack": [
-    "react",
-    "vite",
-    "typescript",
-    "javascript",
-    "shadcn",
-    "tanstack",
-    "tailwind",
-    "motion",
-    "nodejs",
-    "express",
-    "postgresql",
-    "firebase",
-    "docker",
-    "python",
-    "kotlin",
-    "git"
-  ],
+  "stack": {
+    "frontend": [
+      "react",
+      "vite",
+      "typescript",
+      "javascript",
+      "shadcn",
+      "tanstack",
+      "tailwind",
+      "motion",
+      "html",
+      "css"
+    ],
+    "backend": [
+      "nodejs",
+      "express"
+    ],
+    "databases": [
+      "postgresql",
+      "mysql",
+      "mariadb",
+      "sqlserver",
+      "firebase"
+    ],
+    "data / ml": [
+      "python",
+      "pandas",
+      "numpy",
+      "pytorch",
+      "sklearn",
+      "matplotlib",
+      "seaborn",
+      "matlab"
+    ],
+    "devops & cloud": [
+      "docker",
+      "aws",
+      "gcp",
+      "nginx",
+      "linux",
+      "vagrant"
+    ],
+    "other": [
+      "c",
+      "cpp",
+      "csharp",
+      "dotnet",
+      "kotlin",
+      "android",
+      "mui"
+    ],
+    "tools": [
+      "git",
+      "bash",
+      "figma",
+      "arduino"
+    ]
+  },
   "projects": [
     {
       "repo": "Portofolio",
@@ -84,11 +124,6 @@
       "id": "portfolio",
       "label": "Portfolio",
       "url": "https://portfolio.tunio.cloud"
-    },
-    {
-      "id": "github",
-      "label": "GitHub",
-      "url": "https://github.com/Tuni0"
     },
     {
       "id": "linkedin",

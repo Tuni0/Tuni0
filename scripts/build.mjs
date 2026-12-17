@@ -165,7 +165,7 @@ function hero(t) {
 <stop offset="0" stop-color="${t.shine[1]}"/><stop offset=".45" stop-color="${t.shine[2]}"/>
 <stop offset=".5" stop-color="${t.shine[0]}"><animate attributeName="offset" values="-0.2;1.2;1.2" keyTimes="0;.25;1" dur="${T}s" begin="2.6s" repeatCount="indefinite"/></stop>
 <stop offset=".55" stop-color="${t.shine[2]}"/><stop offset="1" stop-color="${t.shine[1]}"/></linearGradient>
-<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="${t.name === 'dark' ? '#000' : '#0a3d1b'}" opacity="${t.name === 'dark' ? '.22' : '.05'}"/></pattern>
+<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="${t.name === 'dark' ? '#000' : '#0a3d1b'}" opacity="${t.name === 'dark' ? '.12' : '.04'}"/></pattern>
 <clipPath id="typeClip"><rect class="a type" x="${nx}" y="${tY + 14}" width="${r2(tagW + 4)}" height="24"/></clipPath>
 </defs>`;
   const css = `
@@ -211,18 +211,34 @@ function luminance(hex) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// Brands without a logo in the icon set get a monogram tile instead.
+const MONO_TILES = { aws: ['AWS', 'AWS'], sqlserver: ['SQL', 'SQL Server'], matplotlib: ['plt', 'Matplotlib'], seaborn: ['sns', 'Seaborn'], matlab: ['M', 'MATLAB'], csharp: ['C#', 'C#'] };
 function stack(t) {
-  const items = cfg.stack.filter((k) => icons[k]);
-  let out = label(t, 'stack', `ls ~/stack | wc -l  →  ${items.length}`);
-  const perRow = 8, tw = 92, gap = 12.6, x0 = 36, y0 = 66;
-  items.forEach((k, i) => {
-    const ic = icons[k], x = x0 + (i % perRow) * (tw + gap), y = y0 + Math.floor(i / perRow) * (tw + 12);
-    const col = contrast(ic.hex, t.page.slice(1)) >= 2.2 ? '#' + ic.hex : t.text;
-    out += `<g class="a flip" style="${d(0.1 + i * 0.08)}"><rect x="${x}" y="${y}" width="${tw}" height="${tw}" rx="14" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>`;
-    out += `<svg x="${x + tw / 2 - 15}" y="${y + 17}" width="30" height="30" viewBox="0 0 24 24"><path d="${ic.path}" fill="${col}"/></svg>`;
-    out += `<text x="${x + tw / 2}" y="${y + 74}" font-size="11" text-anchor="middle" fill="${t.text}">${esc(ic.title.length > 12 ? ic.title.split(/[ .]/)[0] : ic.title)}</text></g>`;
-  });
-  return svg(t, y0 + Math.ceil(items.length / perRow) * (tw + 12) + 22, out, 'Stack: ' + items.map((k) => icons[k].title).join(', '));
+  const groups = Array.isArray(cfg.stack) ? { stack: cfg.stack } : cfg.stack;
+  const total = Object.values(groups).flat().length;
+  let out = label(t, 'stack', `ls ~/stack | wc -l  →  ${total}`);
+  const tw = 60, th = 72, gap = 7, x0 = 36 + 150, y0 = 66, rowGap = 14;
+  const perRow = Math.floor((W - 36 - x0 + gap) / (tw + gap));
+  let y = y0, n = 0;
+  for (const [name, keys] of Object.entries(groups)) {
+    out += `<text class="a in" style="${d(0.1 + n * 0.05)}" x="36" y="${y + th / 2 + 4}" font-size="12" fill="${t.muted}"><tspan fill="${t.accent}">./</tspan>${esc(name)}</text>`;
+    keys.forEach((k, i) => {
+      const x = x0 + (i % perRow) * (tw + gap), yy = y + Math.floor(i / perRow) * (th + gap);
+      const ic = icons[k], mono = MONO_TILES[k];
+      const title = mono ? mono[1] : ic ? ic.title : k;
+      out += `<g class="a flip" style="${d(0.1 + n++ * 0.05)}"><rect x="${x}" y="${yy}" width="${tw}" height="${th}" rx="10" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>`;
+      if (mono || !ic) out += `<text x="${x + tw / 2}" y="${yy + 36}" font-size="${(mono ? mono[0] : k).length > 2 ? 14 : 18}" font-weight="700" text-anchor="middle" fill="${t.accent}">${esc(mono ? mono[0] : k.slice(0, 3))}</text>`;
+      else {
+        const col = contrast(ic.hex, t.page.slice(1)) >= 2.2 ? '#' + ic.hex : t.text;
+        out += `<svg x="${x + tw / 2 - 12}" y="${yy + 14}" width="24" height="24" viewBox="0 0 24 24"><path d="${ic.path}" fill="${col}"/></svg>`;
+      }
+      const short = title.replace('Tailwind CSS', 'Tailwind').replace('scikit-learn', 'sklearn').replace('shadcn/ui', 'shadcn').replace('Material UI', 'MUI').replace('Google Cloud', 'GCP');
+      out += `<text x="${x + tw / 2}" y="${yy + 60}" font-size="${short.length > 9 ? 8.5 : 10}" text-anchor="middle" fill="${t.text}">${esc(short.length > 11 ? short.split(/[ .]/)[0] : short)}</text></g>`;
+    });
+    y += Math.ceil(keys.length / perRow) * (th + gap) - gap + rowGap;
+    out += `<line x1="36" y1="${y - rowGap / 2}" x2="${W - 36}" y2="${y - rowGap / 2}" stroke="${t.border}" stroke-opacity=".5"/>`;
+  }
+  return svg(t, y + 6, out, 'Stack: ' + Object.entries(groups).map(([g, ks]) => `${g}: ${ks.map((k) => (MONO_TILES[k] || [0, icons[k]?.title || k])[1]).join(', ')}`).join('; '));
 }
 
 // ---------- 4. stats: odometer counters ----------
@@ -421,7 +437,7 @@ ${projects[0]} ${projects[1]}
 
 ${projects[2]} ${projects[3]}
 
-${cfg.links.map((l) => `<a href="${l.url}">${pic(`link-${l.id}`, l.label, '24%')}</a>`).join(' ')}
+${cfg.links.map((l) => `<a href="${l.url}">${pic(`link-${l.id}`, l.label, '32%')}</a>`).join(' ')}
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-light.svg"><img src="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-dark.svg" alt="Snake eating my contribution graph" width="100%"></picture>
 
