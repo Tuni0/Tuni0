@@ -30,21 +30,20 @@ const MONO = "'JBM', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const T = 12; // seconds in one build → hold → clear cycle
 const W = 900;
 const THEMES = {
+  // Neutrals are GitHub's own colours so the cards sit on the page instead of on top of it; brown is only the accent.
   dark: {
-    name: 'dark', card: '#110d0a', card2: '#18120d', border: '#2c2219', text: '#f1e6da', muted: '#a8958a', grid: '#ffffff',
-    accent: '#f0a868', accent2: '#c97b42', glow: '#f0a868', shine: ['#fbe3c4', '#f0a868', '#b8693a'],
-    levels: ['#1d1611', '#3d2617', '#653e22', '#965d34', '#c98549', '#f0b070'],
-    face: ['#1d1611', '#3a2315', '#603a20', '#8f5a31', '#c08249', '#efc28b'],
+    name: 'dark', page: '#0d1117', text: '#e6edf3', muted: '#9198a1', border: '#3d444d', tileOp: '.04',
+    accent: '#f0a868', accent2: '#c97b42', glow: '#f0a868', shine: ['#fbe3c4', '#f0a868', '#b8693a'], onAccent: '#1b1209',
+    levels: ['#151b23', '#3d2617', '#653e22', '#965d34', '#c98549', '#f0b070'],
+    face: ['#151b23', '#3a2315', '#603a20', '#8f5a31', '#c08249', '#efc28b'],
     langs: ['#f0b070', '#c98549', '#8a5530', '#e6d2b8', '#5e3a20', '#7d6a5c'],
-    tile: '#19130f',
   },
   light: {
-    name: 'light', card: '#fffdfa', card2: '#f7efe6', border: '#eadccd', text: '#2b1d14', muted: '#7a6555', grid: '#5a3a20',
-    accent: '#a35a22', accent2: '#7c4620', glow: '#e3a565', shine: ['#5a2f12', '#a35a22', '#d08a4a'],
-    levels: ['#f0e6db', '#e3c7a2', '#cc9d69', '#a86c3b', '#7c4620', '#4d2a11'],
-    face: ['#f0e6db', '#2e180a', '#5a3216', '#8a5329', '#b97f4c', '#dcb88c'],
+    name: 'light', page: '#ffffff', text: '#1f2328', muted: '#59636e', border: '#d1d9e0', tileOp: '.035',
+    accent: '#a35a22', accent2: '#7c4620', glow: '#e3a565', shine: ['#5a2f12', '#a35a22', '#d08a4a'], onAccent: '#ffffff',
+    levels: ['#eff2f5', '#e3c7a2', '#cc9d69', '#a86c3b', '#7c4620', '#4d2a11'],
+    face: ['#eff2f5', '#2e180a', '#5a3216', '#8a5329', '#b97f4c', '#dcb88c'],
     langs: ['#7c4620', '#a86c3b', '#cc9d69', '#4d2a11', '#e3c7a2', '#b3a093'],
-    tile: '#f6eee5',
   },
 };
 
@@ -83,20 +82,14 @@ const baseCss = (t, extra = '') => `
   @media (prefers-reduced-motion: reduce) { .a, .pulse, .fly { animation: none !important; } .flash { opacity: 0; } }
 `;
 
-// Card shell: soft gradient body, hairline border that catches light at the top, faint dot grid.
-const shell = (t, w, h, id) => `<defs>
-<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.card2}"/><stop offset="1" stop-color="${t.card}"/></linearGradient>
-<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.accent}" stop-opacity=".55"/><stop offset=".35" stop-color="${t.border}"/><stop offset="1" stop-color="${t.border}"/></linearGradient>
-<pattern id="${id}g" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="${t.grid}" opacity="${t.name === 'dark' ? '.06' : '.08'}"/></pattern>
-</defs>
-<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="18" fill="url(#${id}b)"/>
-<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="18" fill="url(#${id}g)"/>
-<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="18" fill="none" stroke="url(#${id}s)"/>`;
+// No background of its own: the card is transparent and uses GitHub's page colour.
+// Small cards (projects, links) get a hairline outline like GitHub's own pinned repos.
+const shell = (t, w, h, frame) => frame ? `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>` : '';
 
-const svg = (t, h, body, title, { fonts = ['mono'], css = '', w = W, defs = '' } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">
+const svg = (t, h, body, title, { fonts = ['mono'], css = '', w = W, defs = '', frame = false } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
 <style>${fontCss(fonts)}${baseCss(t, css)}</style>
-${shell(t, w, h, 'c')}${defs}
+${shell(t, w, h, frame)}${defs}
 ${body}
 </svg>`;
 
@@ -160,7 +153,7 @@ function hero(t) {
   chips.forEach((c, i) => {
     const w = c.length * 7.3 + 30;
     if (cx + w > W - 30) return;
-    out += `<g class="a up" style="${d(3 + i * 0.18)}"><rect x="${cx}" y="${cy}" width="${r2(w)}" height="30" rx="15" fill="${t.tile}" stroke="${t.border}"/>`;
+    out += `<g class="a up" style="${d(3 + i * 0.18)}"><rect x="${cx}" y="${cy}" width="${r2(w)}" height="30" rx="15" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>`;
     out += `<rect x="${cx + 13}" y="${cy + 12}" width="6" height="6" rx="1" fill="${t.accent}"/><text x="${cx + 26}" y="${cy + 19.5}" font-size="12" fill="${t.text}">${esc(c)}</text></g>`;
     cx += w + 10;
   });
@@ -190,12 +183,12 @@ function hero(t) {
 function about(t) {
   const rows = cfg.about, top = 86, gap = 36;
   let out = label(t, 'about', 'git log --graph --oneline');
-  out += `<line class="a draw" x1="50" y1="${top - 5}" x2="50" y2="${top + (rows.length - 1) * gap - 5}" pathLength="1" stroke="${t.accent}" stroke-width="2.5"/>`;
+  out += `<line class="a draw" x1="50" y1="${top + 4}" x2="50" y2="${top + (rows.length - 1) * gap - 5}" pathLength="1" stroke="${t.accent}" stroke-width="2.5"/>`;
   rows.forEach((r, i) => {
     const y = top + i * gap, dl = 0.25 + i * 0.3;
     out += `<g class="a up" style="${d(dl)}">`;
     out += r.head
-      ? `<rect x="43" y="${y - 12}" width="14" height="14" rx="2" fill="${t.card}" stroke="${t.accent}" stroke-width="2.5"/>`
+      ? `<rect x="43" y="${y - 12}" width="14" height="14" rx="2" fill="none" stroke="${t.accent}" stroke-width="2.5"/>`
       : `<rect x="44" y="${y - 11}" width="12" height="12" rx="2" fill="${t.accent}"/>`;
     let x = 76;
     out += `<text x="${x}" y="${y}" font-size="13" fill="${t.muted}">${hash7(r.msg + (r.head ? '' : i))}</text>`;
@@ -219,8 +212,8 @@ function stack(t) {
   const perRow = 8, tw = 92, gap = 12.6, x0 = 36, y0 = 66;
   items.forEach((k, i) => {
     const ic = icons[k], x = x0 + (i % perRow) * (tw + gap), y = y0 + Math.floor(i / perRow) * (tw + 12);
-    const col = contrast(ic.hex, t.tile.slice(1)) >= 2.2 ? '#' + ic.hex : t.text;
-    out += `<g class="a flip" style="${d(0.1 + i * 0.08)}"><rect x="${x}" y="${y}" width="${tw}" height="${tw}" rx="14" fill="${t.tile}" stroke="${t.border}"/>`;
+    const col = contrast(ic.hex, t.page.slice(1)) >= 2.2 ? '#' + ic.hex : t.text;
+    out += `<g class="a flip" style="${d(0.1 + i * 0.08)}"><rect x="${x}" y="${y}" width="${tw}" height="${tw}" rx="14" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>`;
     out += `<svg x="${x + tw / 2 - 15}" y="${y + 17}" width="30" height="30" viewBox="0 0 24 24"><path d="${ic.path}" fill="${col}"/></svg>`;
     out += `<text x="${x + tw / 2}" y="${y + 74}" font-size="11" text-anchor="middle" fill="${t.text}">${esc(ic.title.length > 12 ? ic.title.split(/[ .]/)[0] : ic.title)}</text></g>`;
   });
@@ -238,7 +231,7 @@ function stats(t) {
   metrics.forEach(([name, v], i) => {
     const digits = String(v).split('');
     const cw = 30, cx0 = 36 + i * colW + colW / 2 - (digits.length * cw) / 2;
-    out += `<rect x="${36 + i * colW + 8}" y="${top - 8}" width="${colW - 16}" height="118" rx="14" fill="${t.tile}" stroke="${t.border}"/>`;
+    out += `<rect x="${36 + i * colW + 8}" y="${top - 8}" width="${colW - 16}" height="118" rx="14" fill="${t.text}" fill-opacity="${t.tileOp}" stroke="${t.border}"/>`;
     digits.forEach((dg, j) => {
       const n = +dg + 10 * (2 + j); // spin a couple of full turns, more for later digits
       const key = `r${n}`;
@@ -353,7 +346,7 @@ function project(t, p, idx) {
   out += `<text x="26" y="112" font-size="12.5" fill="${t.muted}">${esc(p.desc)}</text>`;
   out += `<rect x="26" y="134" width="9" height="9" rx="2" fill="${t.accent}"/><text x="42" y="143" font-size="12" fill="${t.text}">${esc(info.language || '—')}</text>`;
   out += `<text x="${PW - 26}" y="143" font-size="12" text-anchor="end" fill="${t.muted}">★ ${info.stars ?? 0}  ·  ${esc(p.repo)}</text>`;
-  return svg(t, PH, out, `${p.title}: ${p.desc}`, { fonts: ['display', 'mono'], w: PW });
+  return svg(t, PH, out, `${p.title}: ${p.desc}`, { fonts: ['display', 'mono'], w: PW, frame: true });
 }
 
 const LINK_ICONS = {
@@ -366,10 +359,10 @@ const LINK_ICONS = {
 function linkBtn(t, l, i) {
   const BW = 214, BH = 58;
   const body = `<g class="a up" style="${d(i * 0.15)}"><rect x="14" y="15" width="28" height="28" rx="8" fill="${t.accent}"/>
-<svg x="19" y="20" width="18" height="18" viewBox="0 0 24 24"><path d="${LINK_ICONS[l.id] || LINK_ICONS.portfolio}" fill="none" stroke="${t.card}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg x="19" y="20" width="18" height="18" viewBox="0 0 24 24"><path d="${LINK_ICONS[l.id] || LINK_ICONS.portfolio}" fill="none" stroke="${t.onAccent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <text x="56" y="35" font-size="15" font-weight="700" fill="${t.text}">${esc(l.label)}</text>
 <text x="${BW - 18}" y="35" font-size="14" text-anchor="end" fill="${t.muted}">↗</text></g>`;
-  return svg(t, BH, body, l.label, { w: BW });
+  return svg(t, BH, body, l.label, { w: BW, frame: true });
 }
 
 // ---------- 8. footer ----------
@@ -424,6 +417,8 @@ ${projects[0]} ${projects[1]}
 ${projects[2]} ${projects[3]}
 
 ${cfg.links.map((l) => `<a href="${l.url}">${pic(`link-${l.id}`, l.label, '24%')}</a>`).join(' ')}
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-light.svg"><img src="https://raw.githubusercontent.com/${cfg.login}/${cfg.login}/output/snake-dark.svg" alt="Snake eating my contribution graph" width="100%"></picture>
 
 ${pic('footer', 'Everything up-to-date')}
 
