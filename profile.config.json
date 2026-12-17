@@ -6,7 +6,7 @@
   ],
   "role": "Frontend developer",
   "chips": [
-    "React · Next.js · TypeScript",
+    "Vite · React · shadcn/ui",
     "Poland"
   ],
   "tagline": "Frontend developer who builds modern, responsive web apps",
@@ -19,7 +19,7 @@
       "head": true
     },
     {
-      "msg": "shipped a new portfolio site in Next.js + TypeScript",
+      "msg": "shipped a new portfolio site with React + TypeScript",
       "when": "Nov 2026"
     },
     {
@@ -41,11 +41,11 @@
   ],
   "stack": [
     "react",
-    "nextjs",
+    "vite",
     "typescript",
     "javascript",
-    "html",
-    "css",
+    "shadcn",
+    "tanstack",
     "tailwind",
     "motion",
     "nodejs",
