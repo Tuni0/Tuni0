@@ -54,14 +54,18 @@
     ],
     "backend": [
       "nodejs",
-      "express"
+      "express",
+      "hono",
+      "fastapi",
+      "clojure"
     ],
     "databases": [
       "postgresql",
       "mysql",
       "mariadb",
       "sqlserver",
-      "firebase"
+      "firebase",
+      "firebird"
     ],
     "data / ml": [
       "python",
@@ -79,7 +83,9 @@
       "gcp",
       "nginx",
       "linux",
-      "vagrant"
+      "vagrant",
+      "traefik",
+      "authentik"
     ],
     "other": [
       "c",

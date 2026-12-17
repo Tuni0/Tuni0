@@ -212,7 +212,7 @@ function luminance(hex) {
 }
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 // Brands without a logo in the icon set get a monogram tile instead.
-const MONO_TILES = { aws: ['AWS', 'AWS'], sqlserver: ['SQL', 'SQL Server'], matplotlib: ['plt', 'Matplotlib'], seaborn: ['sns', 'Seaborn'], matlab: ['M', 'MATLAB'], csharp: ['C#', 'C#'] };
+const MONO_TILES = { aws: ['AWS', 'AWS'], sqlserver: ['SQL', 'SQL Server'], matplotlib: ['plt', 'Matplotlib'], seaborn: ['sns', 'Seaborn'], matlab: ['M', 'MATLAB'], csharp: ['C#', 'C#'], firebird: ['FB', 'Firebird'] };
 function stack(t) {
   const groups = Array.isArray(cfg.stack) ? { stack: cfg.stack } : cfg.stack;
   const total = Object.values(groups).flat().length;
