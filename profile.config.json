@@ -1,0 +1,104 @@
+{
+  "login": "Tuni0",
+  "name": "WIKTOR",
+  "nameLines": [
+    "Wiktor"
+  ],
+  "role": "Frontend developer",
+  "chips": [
+    "React · Next.js · TypeScript",
+    "Poland"
+  ],
+  "tagline": "Frontend developer who builds modern, responsive web apps",
+  "location": "Poland",
+  "about": [
+    {
+      "hash": "HEAD",
+      "msg": "learning backend & DevOps: Node.js, Docker, AWS",
+      "when": "now",
+      "head": true
+    },
+    {
+      "msg": "shipped a new portfolio site in Next.js + TypeScript",
+      "when": "Nov 2026"
+    },
+    {
+      "msg": "built an e-commerce app with AI-powered features",
+      "when": "Jan 2026"
+    },
+    {
+      "msg": "cloud measurement dashboard in TypeScript",
+      "when": "Jan 2026"
+    },
+    {
+      "msg": "MERN shop: MongoDB, Express, React, Node",
+      "when": "Oct 2025"
+    },
+    {
+      "msg": "init: frontend developer from Poland",
+      "when": "2023"
+    }
+  ],
+  "stack": [
+    "react",
+    "nextjs",
+    "typescript",
+    "javascript",
+    "html",
+    "css",
+    "tailwind",
+    "motion",
+    "nodejs",
+    "express",
+    "postgresql",
+    "firebase",
+    "docker",
+    "python",
+    "kotlin",
+    "git"
+  ],
+  "projects": [
+    {
+      "repo": "Portofolio",
+      "title": "Portfolio",
+      "desc": "My personal portfolio site"
+    },
+    {
+      "repo": "E-commerce-ai",
+      "title": "E-commerce AI",
+      "desc": "Online store with AI-powered features"
+    },
+    {
+      "repo": "CloudMeasurmentDashboard",
+      "title": "Cloud Dashboard",
+      "desc": "Dashboard for cloud measurement data"
+    },
+    {
+      "repo": "MERN-shop",
+      "title": "MERN Shop",
+      "desc": "Full-stack shop on MongoDB, Express, React, Node"
+    }
+  ],
+  "links": [
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "url": "https://portfolio.tunio.cloud"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "url": "https://github.com/Tuni0"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/wiktor-mazepa-812199338/"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "url": "mailto:wiktor.mazepa@gmail.com"
+    }
+  ]
+}
